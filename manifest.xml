@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
+    <iq:application entry="StepGoalApp" id="3adc3e30-bdb7-4108-87d8-cc2878bb795a"
+                    launcherIcon="@Drawables.LauncherIcon"
+                    minApiLevel="3.2.0"
+                    name="@Strings.AppName"
+                    type="widget">
+
+        <iq:products>
+            <iq:product id="fenix843mm" />
+            <iq:product id="fenix847mm" />
+            <iq:product id="fenix8pro47mm" />
+            <iq:product id="fenix8solar47mm" />
+            <iq:product id="fenix8solar51mm" />
+            <iq:product id="fenix7" />
+            <iq:product id="fenix7s" />
+            <iq:product id="fenix7x" />
+            <iq:product id="fenix6" />
+            <iq:product id="fenix6s" />
+            <iq:product id="fenix6xpro" />
+            <iq:product id="fr245m" />
+            <iq:product id="fr255s" />
+            <iq:product id="fr255m" />
+            <iq:product id="fr265" />
+            <iq:product id="fr265s" />
+            <iq:product id="fr945" />
+            <iq:product id="fr955" />
+            <iq:product id="fr965" />
+            <iq:product id="venu2" />
+            <iq:product id="venu2s" />
+            <iq:product id="venu3" />
+            <iq:product id="venu3s" />
+        </iq:products>
+
+        <iq:permissions>
+        </iq:permissions>
+
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+
+        <iq:barrels />
+    </iq:application>
+</iq:manifest>

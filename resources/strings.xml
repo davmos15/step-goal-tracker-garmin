@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<strings>
+    <string id="AppName">Step Goal Tracker</string>
+    <string id="GoalTypeTitle">Goal Type</string>
+    <string id="GoalTitle">Step Goal</string>
+    <string id="StartingStepsTitle">Starting Steps</string>
+    <string id="AccentColorTitle">Accent Color</string>
+    <string id="BehindColorTitle">Behind Pace Color</string>
+    <string id="AheadColorTitle">Ahead of Pace Color</string>
+    <string id="Yearly">Yearly</string>
+    <string id="Monthly">Monthly</string>
+    <string id="Daily">Daily</string>
+    <string id="ColorBlue">Blue</string>
+    <string id="ColorGreen">Green</string>
+    <string id="ColorYellow">Yellow</string>
+    <string id="ColorRed">Red</string>
+    <string id="ColorOrange">Orange</string>
+    <string id="ColorPurple">Purple</string>
+    <string id="ColorWhite">White</string>
+</strings>

@@ -1,0 +1,29 @@
+# Build output
+bin/
+*.prg
+*.iq
+
+# Developer keys — NEVER commit these
+*.der
+*.pem
+developer_key.*
+
+# IDE and editor files
+.vscode/
+.claude/
+*.swp
+*.swo
+*~
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Windows artifacts
+nul
+
+# Store assets (keep in local workflow, not in repo)
+store_hero_*.png
+store_icon_*.png
+STORE_DESCRIPTION.txt
