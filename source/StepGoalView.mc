@@ -191,13 +191,31 @@ class StepGoalView extends WatchUi.View {
             requiredPerMonth = (requiredPerDay * 30);
         }
 
+        // Calculate projected steps based on average
+        var projectedSteps = 0;
+        if (!isDaily) {
+            var dayOfPeriod;
+            var totalDays;
+            if (isYearly) {
+                dayOfPeriod = getDayOfYear(year, month, day);
+                totalDays = isLeapYear(year) ? 366 : 365;
+            } else {
+                dayOfPeriod = day;
+                totalDays = getDaysInMonth(year, month);
+            }
+            if (dayOfPeriod > 0) {
+                var avgPerDay = completed.toFloat() / dayOfPeriod;
+                projectedSteps = (avgPerDay * totalDays).toNumber();
+            }
+        }
+
         // Draw current page
         if (currentPage == PAGE_OVERVIEW) {
             drawOverviewPage(dc, goal, completed, remaining, progress, statusColor);
         } else if (currentPage == PAGE_PACE) {
-            drawPacePage(dc, requiredPerDay, requiredPerWeek, requiredPerMonth, daysRemaining, isDaily);
+            drawPacePage(dc, requiredPerDay, requiredPerWeek, requiredPerMonth, daysRemaining, goalType);
         } else {
-            drawSettingsPage(dc, goal, goalType);
+            drawSettingsPage(dc, goal, goalType, projectedSteps);
         }
 
         drawPageIndicators(dc);
@@ -267,7 +285,7 @@ class StepGoalView extends WatchUi.View {
             "remaining", Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    hidden function drawPacePage(dc, requiredPerDay, requiredPerWeek, requiredPerMonth, daysRemaining, isDaily) {
+    hidden function drawPacePage(dc, requiredPerDay, requiredPerWeek, requiredPerMonth, daysRemaining, goalType) {
         // Title
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.drawText(centerX, screenHeight * 12 / 100, Graphics.FONT_XTINY,
@@ -277,7 +295,7 @@ class StepGoalView extends WatchUi.View {
         var smallH = dc.getFontHeight(Graphics.FONT_SMALL);
         var rowHeight = tinyH + smallH + 2;
 
-        if (isDaily) {
+        if (goalType == GOAL_DAILY) {
             // Daily goals don't have pace info
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
             dc.drawText(centerX, centerY - smallH, Graphics.FONT_SMALL,
@@ -288,7 +306,9 @@ class StepGoalView extends WatchUi.View {
             return;
         }
 
-        var startY = centerY - (rowHeight * 3 / 2);
+        var isMonthly = (goalType == GOAL_MONTHLY);
+        var numRows = isMonthly ? 2 : 3;
+        var startY = centerY - (rowHeight * numRows / 2);
 
         // Per day
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
@@ -307,14 +327,16 @@ class StepGoalView extends WatchUi.View {
         dc.drawText(centerX, y2 + tinyH, Graphics.FONT_SMALL,
             formatNumber(requiredPerWeek), Graphics.TEXT_JUSTIFY_CENTER);
 
-        // Per month
-        var y3 = startY + rowHeight * 2;
-        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(centerX, y3, Graphics.FONT_XTINY,
-            "steps / month", Graphics.TEXT_JUSTIFY_CENTER);
-        dc.setColor(accentColor, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(centerX, y3 + tinyH, Graphics.FONT_SMALL,
-            formatNumber(requiredPerMonth), Graphics.TEXT_JUSTIFY_CENTER);
+        // Per month (yearly goals only)
+        if (!isMonthly) {
+            var y3 = startY + rowHeight * 2;
+            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(centerX, y3, Graphics.FONT_XTINY,
+                "steps / month", Graphics.TEXT_JUSTIFY_CENTER);
+            dc.setColor(accentColor, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(centerX, y3 + tinyH, Graphics.FONT_SMALL,
+                formatNumber(requiredPerMonth), Graphics.TEXT_JUSTIFY_CENTER);
+        }
 
         // Days remaining
         dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
@@ -323,13 +345,14 @@ class StepGoalView extends WatchUi.View {
             Graphics.TEXT_JUSTIFY_CENTER);
     }
 
-    hidden function drawSettingsPage(dc, goal, goalType) {
+    hidden function drawSettingsPage(dc, goal, goalType, projectedSteps) {
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.drawText(centerX, screenHeight * 12 / 100, Graphics.FONT_XTINY,
             "Settings", Graphics.TEXT_JUSTIFY_CENTER);
 
         var tinyH = dc.getFontHeight(Graphics.FONT_XTINY);
         var smallH = dc.getFontHeight(Graphics.FONT_SMALL);
+        var showProjection = (goalType != GOAL_DAILY);
 
         var startY = centerY - (smallH + tinyH) * 3 / 2;
 
@@ -352,6 +375,18 @@ class StepGoalView extends WatchUi.View {
         dc.setColor(accentColor, Graphics.COLOR_TRANSPARENT);
         dc.drawText(centerX, y2 + tinyH, Graphics.FONT_SMALL,
             formatNumber(goal), Graphics.TEXT_JUSTIFY_CENTER);
+
+        // Projected steps based on average (non-daily only)
+        if (showProjection) {
+            var y3 = y2 + tinyH + smallH + 8;
+            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(centerX, y3, Graphics.FONT_XTINY,
+                "Projected", Graphics.TEXT_JUSTIFY_CENTER);
+            var projColor = (projectedSteps >= goal) ? aheadColor : behindColor;
+            dc.setColor(projColor, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(centerX, y3 + tinyH, Graphics.FONT_SMALL,
+                formatNumber(projectedSteps), Graphics.TEXT_JUSTIFY_CENTER);
+        }
 
         // Edit hint
         dc.setColor(Graphics.COLOR_DK_GRAY, Graphics.COLOR_TRANSPARENT);
