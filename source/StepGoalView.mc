@@ -425,17 +425,28 @@ class StepGoalView extends WatchUi.View {
         if (lastDaySteps == null) { lastDaySteps = 0; }
 
         // Check for period rollover
+        var periodRollover = false;
         if (isYearly && lastYear != null && lastYear != year) {
             accSteps = 0;
             lastDaySteps = 0;
-        } else if (!isYearly && lastMonth != null && lastMonth != month) {
+            periodRollover = true;
+        } else if (!isYearly && lastMonth != null &&
+                   (lastMonth != month || (lastYear != null && lastYear != year))) {
             accSteps = 0;
             lastDaySteps = 0;
+            periodRollover = true;
         }
 
         // Check for day change
         if (lastDay != null && lastDay != day) {
+            // Add the last recorded day's steps
             accSteps = accSteps + lastDaySteps;
+
+            // Recover steps from any days missed between views
+            // using ActivityMonitor history (up to 7 days)
+            accSteps = accSteps + recoverMissedSteps(
+                year, month, day, isYearly, periodRollover);
+
             lastDaySteps = 0;
         }
 
@@ -455,6 +466,73 @@ class StepGoalView extends WatchUi.View {
         Storage.setValue("lastMonth", month);
         Storage.setValue("lastDay", day);
         Storage.setValue("lastDaySteps", lastDaySteps);
+    }
+
+    // Recover step counts for days between the last widget view
+    // and today using ActivityMonitor.getHistory() (up to 7 days).
+    hidden function recoverMissedSteps(year, month, day, isYearly, periodRollover) {
+        if (!(Toybox has :ActivityMonitor) ||
+            !(ActivityMonitor has :getHistory)) {
+            return 0;
+        }
+
+        var prevYear = Storage.getValue("lastYear");
+        var prevMonth = Storage.getValue("lastMonth");
+        var prevDay = Storage.getValue("lastDay");
+
+        var missedSteps = 0;
+
+        try {
+            var history = ActivityMonitor.getHistory();
+            if (history == null) {
+                return 0;
+            }
+
+            for (var i = 0; i < history.size(); i++) {
+                var entry = history[i];
+                if (entry == null) { continue; }
+                if (!(entry has :steps) || entry.steps == null) { continue; }
+                if (!(entry has :startOfDay) || entry.startOfDay == null) {
+                    continue;
+                }
+
+                var eInfo = Gregorian.info(
+                    entry.startOfDay, Time.FORMAT_SHORT);
+                var eYear = eInfo.year;
+                var eMonth = eInfo.month;
+                var eDay = eInfo.day;
+
+                // Skip today (handled by live todaySteps)
+                if (eYear == year && eMonth == month && eDay == day) {
+                    continue;
+                }
+
+                // Skip days outside current goal period
+                if (isYearly && eYear != year) {
+                    continue;
+                }
+                if (!isYearly && (eMonth != month || eYear != year)) {
+                    continue;
+                }
+
+                // Skip days already counted (on or before last update)
+                if (!periodRollover && prevDay != null &&
+                    prevMonth != null && prevYear != null) {
+                    if (eYear < prevYear ||
+                        (eYear == prevYear && eMonth < prevMonth) ||
+                        (eYear == prevYear && eMonth == prevMonth &&
+                         eDay <= prevDay)) {
+                        continue;
+                    }
+                }
+
+                missedSteps = missedSteps + entry.steps;
+            }
+        } catch (e) {
+            return 0;
+        }
+
+        return missedSteps;
     }
 
     // --- Status Color (ahead/behind pace) ---
